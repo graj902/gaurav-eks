@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: s3-checker
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: s3-checker
+  template:
+    metadata:
+      labels:
+        app: s3-checker
+    spec:
+      serviceAccountName: s3-checker-sa
+      containers:
+      - name: s3-checker
+        image: schoolofdevops/s3-checker:v1
+        ports:
+        - containerPort: 5000
+        env:
+        - name: S3_BUCKET
+          value: "raj-eks-bucket-2026"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: s3-checker-svc
+  namespace: default
+spec:
+  type: NodePort
+  ports:
+  - port: 80
+    targetPort: 5000
+    nodePort: 30500
+  selector:
+    app: s3-checker
